@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MTCforMetroCSATC v1.0.0 — BVE Trainsim 6 / 5.8 用 PS2 MTC (P4B7) メトロ総合プラグイン CS-ATC 連動プラグイン</title>
+  <meta name="description" content="PS2 Multi Train Controller (P4B7) を BVE Trainsim 6 / 5.8 のメトロ総合プラグイン (Ats.dll) CS-ATC・ホームドア連動路線で BveEX 不使用のまま使用できる入力・ランプ連動プラグイン。">
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121824;
+      --surface-2: #182030;
+      --border: #263248;
+      --text: #e6edf6;
+      --muted: #9eb0c7;
+      --accent: #38e082;
+      --accent-dark: #1e804e;
+      --amber: #ffb84d;
+      --red: #ff5c6c;
+      --cyan: #58c4ff;
+      --white-lamp: #f4f8ff;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Yu Gothic UI", "Meiryo UI", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.72;
+      word-break: auto-phrase;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .hero {
+      background: linear-gradient(145deg, #131b2b 0%, #0e1420 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px 28px;
+      margin-bottom: 22px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: rgba(56, 224, 130, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 224, 130, 0.35);
+    }
+    .badge.cyan {
+      background: rgba(88, 196, 255, 0.12);
+      color: var(--cyan);
+      border-color: rgba(88, 196, 255, 0.35);
+    }
+    .badge.amber {
+      background: rgba(255, 184, 77, 0.12);
+      color: var(--amber);
+      border-color: rgba(255, 184, 77, 0.35);
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+    .notice-box {
+      background: rgba(56, 224, 130, 0.07);
+      border: 1px solid rgba(56, 224, 130, 0.32);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 22px;
+      font-size: 0.93rem;
+    }
+    .notice-box strong { color: var(--accent); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 24px;
+      margin-bottom: 20px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.18rem;
+      color: #f3f7fc;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    ul, ol {
+      margin: 0;
+      padding-left: 1.35rem;
+    }
+    li { margin-bottom: 6px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .mini {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .mini h3 {
+      margin: 0 0 6px;
+      font-size: 0.96rem;
+      color: var(--cyan);
+    }
+    .mini p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .lamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot.green { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .dot.red { background: var(--red); box-shadow: 0 0 8px var(--red); }
+    .dot.amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .dot.white { background: var(--white-lamp); box-shadow: 0 0 8px var(--white-lamp); }
+    .dot.off { background: #465368; }
+    code {
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 0.86em;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: #dbeafe;
+    }
+    .download-box {
+      background: linear-gradient(145deg, #13221d 0%, #111827 100%);
+      border: 1px solid rgba(56, 224, 130, 0.4);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .agree-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 14px 0 18px;
+      padding: 12px 14px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .agree-row input {
+      margin-top: 4px;
+      transform: scale(1.15);
+      cursor: pointer;
+    }
+    .btn-dl {
+      display: inline-block;
+      padding: 12px 24px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      background: var(--accent-dark);
+      color: #fff;
+      border: 1px solid rgba(56, 224, 130, 0.5);
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn-dl:hover { text-decoration: none; opacity: 0.92; }
+    .btn-dl.disabled {
+      pointer-events: none;
+      opacity: 0.4;
+      background: #2b3547;
+      border-color: #3a465c;
+    }
+    .dl-meta {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    footer {
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>LastNumber404 BVE プラグイン公開ページ</div>
+      <div><a href="https://lastnumber404.github.io/home/">← ポータルページへ戻る</a></div>
+    </div>
+
+    <header class="hero">
+      <div class="badges">
+        <span class="badge">v1.0.0 初回正式版</span>
+        <span class="badge cyan">BVE Trainsim 6 (64bit) / 5.8 (32bit)</span>
+        <span class="badge amber">BveEX 不使用・単独動作</span>
+      </div>
+      <h1>MTCforMetroCSATC</h1>
+      <p class="lead">
+        PS2 用 Multi Train Controller（P4B7 カートリッジ装着時）を、メトロ総合プラグイン (<code>Ats.dll</code>) の CS-ATC・ホームドア連動路線でそのまま使える入力・ランプ連動プラグインです。
+      </p>
+    </header>
+
+    <div class="notice-box">
+      <strong>データ非改変・プライバシー方針：</strong>
+      このプラグインは、車両・路線データ、BVE 本体の全てのファイルに対して改変を行いません。また、バックグラウンドでお使いの PC や運転データを外部に送信することはありません（起動時の自動更新確認のみ、最新バージョン情報の取得を行います）。
+    </div>
+
+    <section class="card">
+      <h2>主な特徴</h2>
+      <div class="grid-2">
+        <div class="mini">
+          <h3>BveEX 不使用で完全単独動作</h3>
+          <p>WinUSB 経由で MTC 本体を直接制御し、BVE 5.8 / 6 の内部パネル値・戸閉状態・実レバーサー位置を直接参照します。</p>
+        </div>
+        <div class="mini">
+          <h3>CS-ATC・ホームドア連動ランプ</h3>
+          <p>メトロ総合プラグイン (<code>Ats.dll</code>) のホームドア連動（緑点滅最優先）・ATC停止・前方予告・ATC進行・戸閉ランプをリアルタイム反映します。</p>
+        </div>
+        <div class="mini">
+          <h3>P4B7 実機最適化＆自由なボタン割当</h3>
+          <p>P1〜P4 / N / B1〜B7 / EB とレバーサー（前・切・後）に対応。P4B7 以外の車両段数への自動スケーリングや、全 12 ボタンの割当変更が可能です。</p>
+        </div>
+        <div class="mini">
+          <h3>クラッシュ時自動消灯＆共存対応</h3>
+          <p>専用監視プロセス <code>MtcLampGuard_MetroCSATC.exe</code> を同梱。BVE 異常終了時もランプ残灯を防ぎ、<code>MTCforUnicornCATS</code> とも共存可能です。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>ランプ連動仕様（メトロ総合プラグイン CS-ATC）</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>優先順</th>
+            <th>状態 / 条件</th>
+            <th>MTC ランプ表示</th>
+            <th>備考</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1（最優先）</td>
+            <td>ホームドア連動（<code>panel[155]==1</code> かつ <code>panel[181]!=0</code> または <code>panel[182]!=0</code>）</td>
+            <td><span class="lamp"><span class="dot green"></span>ATS 緑点滅</span></td>
+            <td>パネル 500ms 点滅に同期（前方予告と干渉時も最優先）</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>ATC 停止（<code>panel[131]!=0</code>）</td>
+            <td><span class="lamp"><span class="dot red"></span>ATS 赤点灯</span></td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>前方予告（<code>panel[133]!=0</code>）</td>
+            <td><span class="lamp"><span class="dot amber"></span>ATS 黄色点滅</span></td>
+            <td>東急キー（<code>panel[92]==3</code>）時はパネル同期、その他は設定間隔</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>ATC 進行（<code>panel[132]!=0</code>）</td>
+            <td><span class="lamp"><span class="dot green"></span>ATS 緑点灯</span></td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>上記以外</td>
+            <td><span class="lamp"><span class="dot off"></span>ATS 消灯</span></td>
+            <td>シナリオ終了・メニュー戻り時も自動消灯</td>
+          </tr>
+          <tr>
+            <td>独立</td>
+            <td>全扉閉扉時（BVE 戸閉状態 / <code>panel[82]==0</code>）</td>
+            <td><span class="lamp"><span class="dot white"></span>戸閉 白点灯</span></td>
+            <td>設定画面から ON/OFF 切替可能</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>導入手順</h2>
+      <ol>
+        <li>初回のみ <a href="https://zadig.akeo.ie/" target="_blank" rel="noopener noreferrer">Zadig</a> を使用し、PS2 Multi Train Controller（<code>VID_0AE4&amp;PID_0101</code> または <code>VID_1C06&amp;PID_77A7</code>）へ <strong>WinUSB</strong> ドライバを適用します。</li>
+        <li>ダウンロードした ZIP を展開し、<code>MTCforMetroCSATC.dll</code> と <code>MtcLampGuard_MetroCSATC.exe</code> の 2 ファイルを BVE の <code>Input Devices</code> フォルダへコピーします。</li>
+        <li>BVE Trainsim を起動し、「設定」→「入力デバイス」から <code>MTCforMetroCSATC</code> を有効化します。</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>自動更新通知機能について</h2>
+      <ul>
+        <li>BVE 起動時に公開ページの <code>version.json</code>（または GitHub Releases）を参照し、新しいバージョンがある場合のみ通知ダイアログを表示します。</li>
+        <li>ファイルの自動ダウンロードや自動書き換えは一切行いません。</li>
+        <li>設定画面の「アップデート確認」ボタンから手動確認も行えます。</li>
+      </ul>
+    </section>
+
+    <section class="download-box" id="download">
+      <h2>ダウンロード（v1.0.0）</h2>
+      <ul>
+        <li>同梱物：<code>MTCforMetroCSATC.dll</code>（AnyCPU）、<code>MtcLampGuard_MetroCSATC.exe</code>、<code>README.txt</code></li>
+        <li>対応環境：Windows 10 / 11、BVE Trainsim 6 (64bit) / BVE Trainsim 5.8 (32bit)</li>
+        <li>著作権表示：<strong>Copyright (C) 2026 LastNumber404</strong></li>
+      </ul>
+
+      <label class="agree-row" for="agreeCheck">
+        <input type="checkbox" id="agreeCheck">
+        <span>下記の著作権・再配布禁止・免責事項およびデータ非改変・自動更新通知の仕様を確認し、同意します。</span>
+      </label>
+
+      <a id="downloadBtn" class="btn-dl disabled" href="./MTCforMetroCSATC_v1.0.0.zip" download aria-disabled="true">
+        MTCforMetroCSATC_v1.0.0.zip をダウンロード
+      </a>
+      <div class="dl-meta">更新日: 2026-12-29 ／ 制作: LastNumber404</div>
+    </section>
+
+    <section class="card" id="guidelines">
+      <h2>著作権・二次使用・再配布・免責事項・連絡窓口</h2>
+      <p style="margin-top:0; color:var(--muted); font-size:0.9rem;">
+        本プラグインおよび本公開ページは、<a href="https://bvets.net/jp/edit/guidelines/" target="_blank" rel="noopener noreferrer">Bve trainsim 制作・公開ガイドライン</a>に準拠しています。
+      </p>
+      <ul>
+        <li><strong>著作権表示（第 1 項）：</strong>Copyright (C) 2026 LastNumber404。同梱される全ファイル（<code>MTCforMetroCSATC.dll</code>・<code>MtcLampGuard_MetroCSATC.exe</code>・<code>README.txt</code>）の著作権は制作者 LastNumber404 に帰属します。</li>
+        <li><strong>二次使用データの有無（第 2・3 項）：</strong>本パッケージには他者の著作物・ファイル・バイナリの二次使用および同梱は一切含まれていません。BVE Trainsim 本体およびメトロ総合プラグイン等の各著作物はそれぞれの権利者に帰属します。</li>
+        <li><strong>公開前確認（第 4 項）：</strong>公開前にファイル欠損・動作エラー・権利侵害がないことを確認のうえ配布しています。</li>
+        <li><strong>データの再配布について（第 6 項）：</strong>制作者本人の事前許可なく、移動可能な媒体（光学ディスク・フラッシュメモリ等）、アップローダ、メール、または他サイト等を通じて不特定多数へ無断再配布・転載することを禁止します。無断再配布により生じた損害は再配布者が責任を負い、制作者は責任を負いません。</li>
+        <li><strong>免責事項（第 7 項）：</strong>本プラグインはフリーウェアとして無償公開しています。入手および利用は利用者の自己責任において行ってください。使用・公開・使用できないことによって生じた損害について制作者は原則として責任を負わず、利用にあたって必要となる各種費用は利用者個人の負担となります。</li>
+        <li><strong>連絡窓口（第 5 項）：</strong>不具合報告や転載・再配布の許諾相談等は <a href="https://github.com/lastnumber404/MTCforMetroCSATC/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a> よりご連絡ください（※連絡用窓口であり、個別サポートを保証・強制するものではありません）。</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>更新履歴</h2>
+      <ul>
+        <li><strong>v1.0.0 (2026-12-29)</strong> — 初回正式リリース。P4B7 入力・レバーサー・ボタン割当、メトロ総合プラグイン CS-ATC / ホームドア連動・戸閉ランプ、クラッシュ時自動消灯ウォッチドッグ、起動時／手動の自動更新通知機能を搭載。</li>
+      </ul>
+    </section>
+
+    <footer>
+      <div>Copyright (C) 2026 LastNumber404</div>
+      <div>
+        <a href="https://bvets.net/jp/edit/guidelines/" target="_blank" rel="noopener noreferrer">Bve trainsim 制作・公開ガイドライン</a> ／
+        <a href="https://github.com/lastnumber404/MTCforMetroCSATC/issues" target="_blank" rel="noopener noreferrer">連絡窓口 (Issues)</a> ／
+        <a href="https://lastnumber404.github.io/home/">ポータルページ</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var chk = document.getElementById("agreeCheck");
+      var btn = document.getElementById("downloadBtn");
+      function sync() {
+        if (chk.checked) {
+          btn.classList.remove("disabled");
+          btn.setAttribute("aria-disabled", "false");
+        } else {
+          btn.classList.add("disabled");
+          btn.setAttribute("aria-disabled", "true");
+        }
+      }
+      chk.addEventListener("change", sync);
+      sync();
+    })();
+  </script>
+</body>
+</html>
