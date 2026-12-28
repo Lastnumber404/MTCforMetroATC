@@ -1,5 +1,5 @@
 {
   "version": "1.0.0",
-  "downloadUrl": "https://lastnumber404.github.io/MTCforMetroCSATC/",
+  "downloadUrl": "https://lastnumber404.github.io/MTCforMetroATC/",
   "notes": "MTCforMetroCSATC v1.0.0 初回正式リリース\n・PS2 Multi Train Controller (P4B7) 入力・レバーサー・ボタン割当対応（BveEX 不使用）\n・メトロ総合プラグイン (Ats.dll) CS-ATC / ホームドア連動ランプ・戸閉ランプ対応\n・終了・クラッシュ時自動消灯ウォッチドッグ (MtcLampGuard_MetroCSATC.exe) 同梱\n・起動時および設定画面からの自動更新通知機能を搭載"
 }
